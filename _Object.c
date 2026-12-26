@@ -422,6 +422,42 @@ static  char *string_from_table(char *pszTable, int ref)
 }
 
 
+/*******************************************************************
+ Function:      reference_table
+ Description:   Find which table a string reference is in, from the
+                relocation table of the object being decoded.
+ Parameters:    data = conversion state
+                pField = the reference within the object body
+                nDefault = table to use if there is no entry for it
+ Returns:       iol_MSG or iol_STRING
+ ******************************************************************/
+static int reference_table(const DATA *data, const char *pField, int nDefault)
+{
+	int n, nOffset;
+
+	if (data->pnRelocs == NULL || pField < data->pszBody || pField >= data->pszBody + data->cbBody) {
+		return nDefault;
+	}
+	nOffset = (int) (pField - data->pszBody);
+	for (n = 0; n < data->pnRelocs[0]; n++) {
+		/* Note that the kinds are not numbered as iol_MSG and iol_STRING are */
+		int nRelocOffset = data->pnRelocs[1 + 2 * n];
+		int nKind = data->pnRelocs[2 + 2 * n];
+
+		if (nRelocOffset != nOffset) {
+			continue;
+		}
+		if (nKind == toolbox_RELOCATE_STRING_REFERENCE) {
+			return iol_STRING;
+		}
+		if (nKind == toolbox_RELOCATE_MSG_REFERENCE) {
+			return iol_MSG;
+		}
+	}
+	return nDefault;
+}
+
+
 static  void get_string(DATA *data, FILE * hf, char *pszStringTable, char *pszMessageTable, const char *objectP, STRINGLIST *StringList, char *pszIndent)
 //      ==============================================================================================================================================
 {
@@ -429,7 +465,9 @@ const int *pInt;
 char *pstr, *qstr, *string_table;
 int cbLimit, ref;
 
-switch (StringList->nTable)
+/* The relocation table says which table a reference is in, which may not be
+   the one this field usually uses */
+switch (reference_table(data, objectP + StringList->nEntry, StringList->nTable))
   {
   case iol_STRING:
     string_table = pszStringTable;
@@ -1365,6 +1403,14 @@ void object_resource2text(DATA *data, FILE * hf, toolbox_relocatable_object_base
 		pszMessageTable = ((char *) object) + object->message_table_offset;
 	}
 
+	data->pszBody = (const char *) (&object->rf_obj + 1);
+	data->cbBody = object->rf_obj.body_size;
+	data->pnRelocs = NULL;
+	if (object->relocation_table_offset != -1) {
+		data->pnRelocs = (const int *) (((char *) object) + object->relocation_table_offset);
+	}
+
 	get_objects(data, hf, pszStringTable, pszMessageTable, (const char *)&object->rf_obj, ObjectHeaderList, ELEMENTS(ObjectHeaderList), 1, sizeof(toolbox_resource_file_object_base));
 	o2t(data, hf, (toolbox_resource_file_object_base *) &object->rf_obj, pszStringTable, pszMessageTable, object->rf_obj.body_size);
+	data->pnRelocs = NULL;
 }

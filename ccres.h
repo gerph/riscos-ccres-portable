@@ -49,8 +49,8 @@
 //***************************************************************************
 
 enum {
-	iol_MSG = 1,	// toolbox_RELOCATE_MSG_REFERENCE
-	iol_STRING,		// toolbox_RELOCATE_STRING_REFERENCE
+	iol_MSG = 1,	// toolbox_RELOCATE_MSG_REFERENCE (which is 2, not this value)
+	iol_STRING,		// toolbox_RELOCATE_STRING_REFERENCE (which is 1, not this value)
 	iol_SPRITE,		// toolbox_RELOCATE_SPRITE_AREA_REFERENCE
 	iol_OBJECT,		// toolbox_RELOCATE_OBJECT_OFFSET, but without entry in text file
 	iol_CHARPTR,		// bodge for iol_OBJECT also needing string; string held in a fixed size
@@ -133,6 +133,9 @@ typedef struct {
 	bits nFiletypeIn, nFiletypeOut;
 	STRINGTABLE StringTable, MessageTable;
 	RELOCTABLE RelocTable;
+	const char *pszBody;		// body of the object being decoded, and
+	const int *pnRelocs;		// ...its relocation table (NULL if it has none)
+	int cbBody;
 	toolbox_o idBaricon, idSaveAs;		// toolbox objects created from res file
 	osspriteop_area * pSprites;		// ...and sprite area
 	toolbox_block tb;			// ...easy-access toolbox block

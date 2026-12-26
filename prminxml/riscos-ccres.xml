@@ -2203,7 +2203,7 @@ It begins with the Common gadget fields.
  <definition name="flags:" extra="flags"><!-- generated -->Zero or more of the flags below, separated by <userinput>|</userinput>. A value with no name may be given in hexadecimal, as <userinput>0x</userinput><em>value</em>.</definition>
  <definition name="foreground:" extra="Wimp colour; values in Common values"><!-- generated -->A Wimp colour, as one of the names below.</definition>
  <definition name="background:" extra="Wimp colour; values in Common values"><!-- generated -->A Wimp colour, as one of the names below.</definition>
- <definition name="text:" extra="message"><!-- generated -->Text, held in the message table so that it can be translated.</definition>
+ <definition name="text:" extra="string"><!-- generated -->Text.</definition>
  </definition-table>
 </p>
 <p>
@@ -3658,6 +3658,7 @@ wimp_window {<br/>
   </revision>
   <revision number="12" author="Gerph" date="26 Dec 2026" title="Version 1.17 released">
    <change>Added the line colour and spacing fields of the TreeView gadget, in both its version 0 and version 1 forms. The original form is still converted.</change>
+   <change>Corrected the Tabs gadget's pane list, which was read from and written to the message table rather than the string table.</change>
   </revision>
  </history>
 </meta>
