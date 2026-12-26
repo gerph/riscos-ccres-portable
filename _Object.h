@@ -27,6 +27,17 @@
 #include "ccres.h"
 
 void put_objects(DATA *data, char *pszIn, int nOffset, char *object, const OBJECTLIST *Objectlist, int nObjects);
+/*******************************************************************
+ Function:      has_entry
+ Description:   Say whether a block of the text has a field, without
+                reporting anything if it does not.
+ Parameters:    data = conversion state
+                pszIn = start of the block's contents
+                pszEntry = field name, including its colon
+ Returns:       true if the field is present
+ ******************************************************************/
+bool has_entry(DATA *data, char *pszIn, const char *pszEntry);
+
 void get_objects(DATA *data, FILE * hf, char *pszStringTable, char *pszMessageTable, const char *objectP, const OBJECTLIST *ObjectList, int nObjects, int nIndent, int cbObject);
 
 /*******************************************************************

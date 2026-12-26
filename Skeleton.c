@@ -36,6 +36,7 @@
 #include "Template.h"
 #include "Utils.h"
 #include "_Window.h"
+#include "tabs_treeview.h"
 
 /* Number of entries in the skeleton menu: one text and one sprite entry */
 #define SKELETON_MENU_ENTRIES 2
@@ -144,6 +145,10 @@ static void fill_object_body(const CLASSES *pClass, char *pBody)
 		for (n = 0; n < nGadgets; n++) {
 			put_word(pBody + nOffset, offsetof(gadget_object_base, class_no_and_size),
 			         (int32_t) ((pGadgets[n].size << 16) | pGadgets[n].class_no));
+			/* TreeView says which form it is in a version field */
+			if (pGadgets[n].class_no == class_TREE_VIEW) {
+				put_word(pBody + nOffset, offsetof(treeview_object_v1, colours), 1 << treeview_COLOURS_VERSION_SHIFT);
+			}
 			nOffset += pGadgets[n].size;
 		}
 	} else if (pClass->class_no == Menu_ClassSWI) {

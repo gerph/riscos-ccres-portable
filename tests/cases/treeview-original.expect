@@ -1,0 +1,3 @@
+# The original form: a 44 byte gadget
+binary-bytes 228 28 40 2c 00
+binary-bytes 260 07 00 00 00 01 00 00 00

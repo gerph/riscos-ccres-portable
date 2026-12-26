@@ -81,7 +81,7 @@ static const GADGETS Gadgets[] = {
 	{class_STRING_SET,     stringset_g2t,     stringset_t2g,     "stringset_object", sizeof(stringset_object)},
 	{class_TABS,           tabs_g2t,          tabs_t2g,          "tabs_object", sizeof(tabs_object)},
 	{class_TEXT_AREA,      textarea_g2t,      textarea_t2g,      "textarea_object", sizeof(textarea_object)},
-	{class_TREE_VIEW,      treeview_g2t,      treeview_t2g,      "treeview_object", sizeof(treeview_object)},
+	{class_TREE_VIEW,      treeview_g2t,      treeview_t2g,      "treeview_object", sizeof(treeview_object_v1)},
 	{class_TOOL_ACTION,    toolaction_g2t,    toolaction_t2g,    "toolaction_object", sizeof(toolaction_object)},
 	{class_WRITABLE_FIELD, writablefield_g2t, writablefield_t2g, "writablefield_object", sizeof(writablefield_object)},
 	{class_SCROLLBAR,       scrollbar_g2t,       scrollbar_t2g,       "scrollbar_object", sizeof(scrollbar_object)},

@@ -145,7 +145,7 @@ static const FLAGS CmpFlags[] = {
 };
 
 
-static char *parse(DATA *data, char *pszIn, const char *pszEntry)
+static char *find_entry(DATA *data, char *pszIn, const char *pszEntry)
 {
 	char *p, *pszEnd;
 	int cb;
@@ -163,8 +163,25 @@ static char *parse(DATA *data, char *pszIn, const char *pszEntry)
 			return p + cb;
 		}
 	}
-	report(data, pszIn, "Missing entry '%s'", --pszEntry);
 	return NULL;
+}
+
+
+static char *parse(DATA *data, char *pszIn, const char *pszEntry)
+{
+	char *p;
+
+	p = find_entry(data, pszIn, pszEntry);
+	if (p == NULL) {
+		report(data, pszIn, "Missing entry '%s'", pszEntry);
+	}
+	return p;
+}
+
+
+bool has_entry(DATA *data, char *pszIn, const char *pszEntry)
+{
+	return find_entry(data, pszIn, pszEntry) != NULL;
 }
 
 

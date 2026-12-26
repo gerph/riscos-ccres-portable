@@ -20,6 +20,7 @@
    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#include <string.h>
 #include <stdio.h>
 
 #include <oslib/actionbutton.h>
@@ -53,6 +54,7 @@
 #include "tabs_treeview.h"
 #include "_Object.h"
 #include "_Gadgets.h"
+#include "Error.h"
 
 // ActionButton gadget
 
@@ -808,9 +810,67 @@ static const OBJECTLIST TreeviewObjectList[] = {
 	{iol_WCOL,  "background:", offsetof(treeview_object, background), NULL,          0                   },
 };
 
+static const OBJECTLIST TreeviewV0ObjectList[] = {
+	{iol_FLAGS, "flags:",            offsetof(treeview_object_v0, flags),            TreeviewFlags, ELEMENTS(TreeviewFlags) },
+	{iol_WCOL,  "foreground:",       offsetof(treeview_object_v0, foreground),       NULL,          0                   },
+	{iol_WCOL,  "background:",       offsetof(treeview_object_v0, background),       NULL,          0                   },
+	{iol_WCOL,  "line_colour:",      offsetof(treeview_object_v0, line_colour),      NULL,          0                   },
+	{iol_INT,   "vertical_spacing:", offsetof(treeview_object_v0, vertical_spacing), NULL,          0                   },
+};
+
+/* The version 1 form packs its colours into one word, so its fields are
+   converted through this unpacked form */
+typedef struct {
+	bits flags;
+	wimp_colour foreground;
+	wimp_colour background;
+	wimp_colour line_colour;
+	int vertical_spacing;
+	int horizontal_spacing;
+} TREEVIEW_UNPACKED;
+
+static const OBJECTLIST TreeviewV1ObjectList[] = {
+	{iol_FLAGS, "flags:",              offsetof(TREEVIEW_UNPACKED, flags),              TreeviewFlags, ELEMENTS(TreeviewFlags) },
+	{iol_WCOL,  "foreground:",         offsetof(TREEVIEW_UNPACKED, foreground),         NULL,          0                   },
+	{iol_WCOL,  "background:",         offsetof(TREEVIEW_UNPACKED, background),         NULL,          0                   },
+	{iol_WCOL,  "line_colour:",        offsetof(TREEVIEW_UNPACKED, line_colour),        NULL,          0                   },
+	{iol_INT,   "vertical_spacing:",   offsetof(TREEVIEW_UNPACKED, vertical_spacing),   NULL,          0                   },
+	{iol_INT,   "horizontal_spacing:", offsetof(TREEVIEW_UNPACKED, horizontal_spacing), NULL,          0                   },
+};
+
         int treeview_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * gadget)
 //      ==================================================================================
 {
+treeview_object_v1 *v1 = (treeview_object_v1 *) gadget;
+TREEVIEW_UNPACKED unpacked;
+
+/* The fields present say which form of the gadget is wanted */
+if (has_entry(data, pszIn, "horizontal_spacing:"))
+  {
+  memset(&unpacked, 0, sizeof(unpacked));
+  put_objects(data, pszIn, nOffset, (char *) &unpacked, TreeviewV1ObjectList, ELEMENTS(TreeviewV1ObjectList));
+  if (unpacked.foreground > treeview_COLOUR_MASK ||
+      unpacked.background > treeview_COLOUR_MASK ||
+      unpacked.line_colour > treeview_COLOUR_MASK)
+    error(data, "treeview_object colours must be Wimp colours 0 to 15");
+
+  v1->flags = unpacked.flags;
+  v1->colours = ((unpacked.foreground & treeview_COLOUR_MASK) << treeview_COLOURS_FOREGROUND_SHIFT) |
+                ((unpacked.background & treeview_COLOUR_MASK) << treeview_COLOURS_BACKGROUND_SHIFT) |
+                ((unpacked.line_colour & treeview_COLOUR_MASK) << treeview_COLOURS_LINE_SHIFT) |
+                (1u << treeview_COLOURS_VERSION_SHIFT);
+  v1->vertical_spacing = unpacked.vertical_spacing;
+  v1->horizontal_spacing = unpacked.horizontal_spacing;
+  v1->reserved = 0;
+  return sizeof(treeview_object_v1);
+  }
+
+if (has_entry(data, pszIn, "line_colour:") || has_entry(data, pszIn, "vertical_spacing:"))
+  {
+  put_objects(data, pszIn, nOffset, (char *) gadget, TreeviewV0ObjectList, ELEMENTS(TreeviewV0ObjectList));
+  return sizeof(treeview_object_v0);
+  }
+
 put_objects(data, pszIn, nOffset, (char *) gadget, TreeviewObjectList, ELEMENTS(TreeviewObjectList));
 
 return sizeof(treeview_object);
@@ -819,7 +879,33 @@ return sizeof(treeview_object);
         void treeview_g2t(DATA *data, FILE * hf, gadget_object_base * gadget, char *pszStringTable, char *pszMessageTable, int cbGadget)
 //      ===============================================================================================================================
 {
-get_objects(data, hf, pszStringTable, pszMessageTable, (char *) gadget, TreeviewObjectList, ELEMENTS(TreeviewObjectList), 2, cbGadget);
+const treeview_object_v1 *v1 = (const treeview_object_v1 *) gadget;
+TREEVIEW_UNPACKED unpacked;
+unsigned int version;
+
+if (cbGadget < (int) sizeof(treeview_object_v1))
+  {
+  get_objects(data, hf, pszStringTable, pszMessageTable, (char *) gadget, TreeviewObjectList, ELEMENTS(TreeviewObjectList), 2, cbGadget);
+  return;
+  }
+
+version = v1->colours >> treeview_COLOURS_VERSION_SHIFT;
+if (version == 0)
+  {
+  get_objects(data, hf, pszStringTable, pszMessageTable, (char *) gadget, TreeviewV0ObjectList, ELEMENTS(TreeviewV0ObjectList), 2, cbGadget);
+  return;
+  }
+if (version != 1)
+  error(data, "Unknown treeview_object version %u", version);
+
+memset(&unpacked, 0, sizeof(unpacked));
+unpacked.flags = v1->flags;
+unpacked.foreground = (v1->colours >> treeview_COLOURS_FOREGROUND_SHIFT) & treeview_COLOUR_MASK;
+unpacked.background = (v1->colours >> treeview_COLOURS_BACKGROUND_SHIFT) & treeview_COLOUR_MASK;
+unpacked.line_colour = (v1->colours >> treeview_COLOURS_LINE_SHIFT) & treeview_COLOUR_MASK;
+unpacked.vertical_spacing = v1->vertical_spacing;
+unpacked.horizontal_spacing = v1->horizontal_spacing;
+get_objects(data, hf, pszStringTable, pszMessageTable, (const char *) &unpacked, TreeviewV1ObjectList, ELEMENTS(TreeviewV1ObjectList), 2, sizeof(unpacked));
 }
 
 

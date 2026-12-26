@@ -79,4 +79,38 @@ struct treeview_object
      uint8_t unused2[3];
   };
 
+/* The layouts above and below differ in size or in the version field, which
+   is the top byte of the first word after the gadget header:
+     - treeview_object:    two words; the original form (44 bytes)
+     - treeview_object_v0: four words, version 0 (52 bytes)
+     - treeview_object_v1: four words, version 1 (52 bytes); TreeView 0.17
+                           and later
+ */
+typedef struct treeview_object_v0 treeview_object_v0;
+struct treeview_object_v0
+  {  gadget_OBJECT_MEMBERS
+     wimp_colour foreground;
+     uint8_t unused1[3];
+     wimp_colour background;
+     uint8_t unused2[3];
+     wimp_colour line_colour;
+     uint8_t unused3[3];
+     int vertical_spacing;
+  };
+
+typedef struct treeview_object_v1 treeview_object_v1;
+struct treeview_object_v1
+  {  gadget_OBJECT_MEMBERS
+     bits colours; /* see treeview_COLOURS_* */
+     int vertical_spacing;
+     int horizontal_spacing;
+     bits reserved;
+  };
+
+#define treeview_COLOURS_FOREGROUND_SHIFT	0
+#define treeview_COLOURS_BACKGROUND_SHIFT	4
+#define treeview_COLOURS_LINE_SHIFT		8
+#define treeview_COLOURS_VERSION_SHIFT		24
+#define treeview_COLOUR_MASK			0xfu
+
 #endif

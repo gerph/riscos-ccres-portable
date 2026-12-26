@@ -2308,6 +2308,9 @@ It begins with the Common gadget fields.
  <definition name="flags:" extra="flags"><!-- generated -->Zero or more of the flags below, separated by <userinput>|</userinput>. A value with no name may be given in hexadecimal, as <userinput>0x</userinput><em>value</em>.</definition>
  <definition name="foreground:" extra="Wimp colour; values in Common values"><!-- generated -->A Wimp colour, as one of the names below.</definition>
  <definition name="background:" extra="Wimp colour; values in Common values"><!-- generated -->A Wimp colour, as one of the names below.</definition>
+ <definition name="line_colour:" extra="Wimp colour; values in Common values"><!-- generated -->A Wimp colour, as one of the names below.</definition>
+ <definition name="vertical_spacing:" extra="integer"><!-- generated -->A number.</definition>
+ <definition name="horizontal_spacing:" extra="integer"><!-- generated -->A number.</definition>
  </definition-table>
 </p>
 <p>
@@ -2349,10 +2352,29 @@ treeview_object {<br/>
   flags:<br/>
   foreground:wimp_COLOUR_WHITE<br/>
   background:wimp_COLOUR_WHITE<br/>
+  line_colour:wimp_COLOUR_WHITE<br/>
+  vertical_spacing:0<br/>
+  horizontal_spacing:0<br/>
 }<br/>
 </extended-example>
 </p>
 <!-- ccres:notes -->
+<p>
+The TreeView module has had several layouts for this gadget. CCres chooses
+which to write from the fields which are present, so give the fields of one
+form only:
+</p>
+<p>
+<definition-table head-name="Fields given" head-value="Gadget written">
+ <definition name="foreground:, background:">The original CCres form, 44 bytes long. It is kept so that existing text files convert to the same binary as before. TreeView 0.17 registers a different gadget type, and does not accept it.</definition>
+ <definition name="and line_colour:, vertical_spacing:">Version 0, 52 bytes long, with each colour in a word of its own. The horizontal spacing is fixed by the module.</definition>
+ <definition name="and horizontal_spacing:">Version 1, 52 bytes long, as used by TreeView 0.17. The three colours are packed into one word with the version number. Use this form for new files.</definition>
+</definition-table>
+</p>
+<p>
+When converting to text, the size and version of each gadget decide which
+fields are written, so a file keeps the form it had.
+</p>
 </subsubsection>
 
 <subsubsection title="toolaction_object">
@@ -3633,6 +3655,9 @@ wimp_window {<br/>
   </revision>
   <revision number="11" author="Gerph" date="25 Nov 2026" title="Version 1.16 released">
    <change>Described the storing of an empty validation string as -1.</change>
+  </revision>
+  <revision number="12" author="Gerph" date="26 Dec 2026" title="Version 1.17 released">
+   <change>Added the line colour and spacing fields of the TreeView gadget, in both its version 0 and version 1 forms. The original form is still converted.</change>
   </revision>
  </history>
 </meta>

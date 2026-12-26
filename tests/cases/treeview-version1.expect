@@ -1,0 +1,3 @@
+# Version 1: packed colours, then the spacings
+binary-bytes 228 28 40 34 00
+binary-bytes 260 17 05 00 01 10 00 00 00 20 00 00 00 00 00 00 00
