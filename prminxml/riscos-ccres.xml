@@ -2822,7 +2822,7 @@ divider_object {<br/>
 
 <subsubsection title="hyperlink_object">
 <p>
-Hyperlink gadget, provided by the GHyperlink module: a line of coloured text which opens a URI when clicked.
+Hyperlink gadget, provided by the HyperLinkGadget module: a line of coloured text which opens a URI when clicked.
 </p>
 <!-- ccres:generated -->
 <p>

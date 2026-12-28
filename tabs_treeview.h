@@ -44,7 +44,7 @@ struct tabs_object
      toolbox_msg_reference text;
   };
 
-/* Hyperlink (GHyperlink module) */
+/* Hyperlink (HyperLinkGadget module) */
 
 #define class_HYPERLINK				((toolbox_class)0x4048)
 
