@@ -781,6 +781,40 @@ get_objects(data, hf, pszStringTable, pszMessageTable, (char *) gadget, TabsObje
 }
 
 
+// Hyperlink gadget
+
+static const FLAGS HyperlinkFlags[] = {
+	{hyperlink_NO_DISPATCH   , "hyperlink_NO_DISPATCH"   },
+	{hyperlink_JUSTIFY_CENTRE, "hyperlink_JUSTIFY_CENTRE"},
+	{hyperlink_JUSTIFY_RIGHT , "hyperlink_JUSTIFY_RIGHT" },
+	{gadget_FADED            , "gadget_FADED"            },
+	{gadget_AT_BACK          , "gadget_AT_BACK"          }
+};
+
+static const OBJECTLIST HyperlinkObjectList[] = {
+	{iol_FLAGS,  "flags:",           offsetof(hyperlink_object, flags),           HyperlinkFlags, ELEMENTS(HyperlinkFlags)              },
+	{iol_MSG,    "text:",            offsetof(hyperlink_object, text),            "text_limit:",  offsetof(hyperlink_object, text_limit)},
+	{iol_STRING, "uri:",             offsetof(hyperlink_object, uri),             "uri_limit:",   offsetof(hyperlink_object, uri_limit) },
+	{iol_INT,    "event:",           offsetof(hyperlink_object, event),           NULL,           0                                     },
+	{iol_INT,    "colour:",          offsetof(hyperlink_object, colour),          NULL,           0                                     },
+	{iol_INT,    "followed_colour:", offsetof(hyperlink_object, followed_colour), NULL,           0                                     }
+};
+
+        int hyperlink_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * gadget)
+//      ====================================================================================
+{
+put_objects(data, pszIn, nOffset, (char *) gadget, HyperlinkObjectList, ELEMENTS(HyperlinkObjectList));
+
+return sizeof(hyperlink_object);
+}
+
+        void hyperlink_g2t(DATA *data, FILE * hf, gadget_object_base * gadget, char *pszStringTable, char *pszMessageTable, int cbGadget)
+//      ================================================================================================================================
+{
+get_objects(data, hf, pszStringTable, pszMessageTable, (char *) gadget, HyperlinkObjectList, ELEMENTS(HyperlinkObjectList), 2, cbGadget);
+}
+
+
 // Treeview gadget
 
 static const FLAGS TreeviewFlags[] = {

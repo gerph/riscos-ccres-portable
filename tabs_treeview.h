@@ -44,6 +44,29 @@ struct tabs_object
      toolbox_msg_reference text;
   };
 
+/* Hyperlink (GHyperlink module) */
+
+#define class_HYPERLINK				((toolbox_class)0x4048)
+
+#define hyperlink_NO_DISPATCH			((gadget_flags)0x01)
+#define hyperlink_JUSTIFY_CENTRE		((gadget_flags)0x02)
+#define hyperlink_JUSTIFY_RIGHT			((gadget_flags)0x04)
+
+/* A colour of -1 means the gadget's default */
+#define hyperlink_COLOUR_DEFAULT		(-1)
+
+typedef struct hyperlink_object hyperlink_object;
+struct hyperlink_object
+  {  gadget_OBJECT_MEMBERS
+     toolbox_msg_reference text;
+     int text_limit;
+     toolbox_string_reference uri;
+     int uri_limit;
+     int event;
+     int colour;
+     int followed_colour;
+  };
+
 /* TreeView */
 
 #define class_TREE_VIEW				((toolbox_class)0x4028)

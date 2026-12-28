@@ -58,6 +58,8 @@ int toolaction_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * ga
 void toolaction_g2t(DATA *data, FILE * hf, gadget_object_base * gadget, char *pszStringTable, char *pszMessageTable, int cbGadget);
 int writablefield_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * gadget);
 void writablefield_g2t(DATA *data, FILE * hf, gadget_object_base * gadget, char *pszStringTable, char *pszMessageTable, int cbGadget);
+int hyperlink_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * gadget);
+void hyperlink_g2t(DATA *data, FILE * hf, gadget_object_base * gadget, char *pszStringTable, char *pszMessageTable, int cbGadget);
 int tabs_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * gadget);
 void tabs_g2t(DATA *data, FILE * hf, gadget_object_base * gadget, char *pszStringTable, char *pszMessageTable, int cbGadget);
 int treeview_t2g(DATA *data, char *pszIn, int nOffset, gadget_object_base * gadget);

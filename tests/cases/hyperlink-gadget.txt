@@ -1,0 +1,71 @@
+RESF:1.01
+
+window_object {
+  header_flags:
+  version:102
+  object_name:"Window"
+  window_flags:
+  help_message:""
+  help_limit:*
+  sprite_name:""
+  pointer_limit:0
+  hotspot:0,0
+  menu_name:""
+  default_focus:toolbox_NULL_COMPONENT
+  show_action:
+  hide_action:
+  toolbar_ibl:""
+  toolbar_itl:""
+  toolbar_ebl:""
+  toolbar_etl:""
+  window.visible:0,0,640,480
+  window.xscroll:0
+  window.yscroll:0
+  window.next:wimp_TOP
+  window.flags:
+  window.title_fg:wimp_COLOUR_BLACK
+  window.title_bg:wimp_COLOUR_LIGHT_GREY
+  window.work_fg:wimp_COLOUR_BLACK
+  window.work_bg:wimp_COLOUR_VERY_LIGHT_GREY
+  window.scroll_outer:wimp_COLOUR_MID_LIGHT_GREY
+  window.scroll_inner:wimp_COLOUR_VERY_LIGHT_GREY
+  window.highlight_bg:wimp_COLOUR_CREAM
+  window.extra_flags:
+  window.extent:0,-480,640,0
+  window.title_flags:
+  window.work_flags:
+  window.sprite_area:&1
+  window.xmin:0
+  window.ymin:0
+  window.title_text:""
+  window.title_text_limit:*
+  window.title_valid:""
+  hyperlink_object {
+    cmp:&1
+    bbox:0,-48,400,-4
+    help_message:""
+    help_limit:*
+    flags:hyperlink_NO_DISPATCH|hyperlink_JUSTIFY_CENTRE
+    text:"RISC OS Open"
+    text_limit:64
+    uri:"https://www.riscosopen.org/"
+    uri_limit:128
+    event:&1234
+    colour:11
+    followed_colour:14
+  }
+  hyperlink_object {
+    cmp:&2
+    bbox:0,-96,400,-52
+    help_message:""
+    help_limit:*
+    flags:
+    text:""
+    text_limit:*
+    uri:"mailto:nobody@example.com"
+    uri_limit:*
+    event:0
+    colour:-1
+    followed_colour:-1
+  }
+}

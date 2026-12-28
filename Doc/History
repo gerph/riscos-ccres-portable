@@ -1,3 +1,11 @@
+v1.18 28 Dec 2026
+~~~~~~~~~~~~~~~~~
+
+Changes by Gerph:
+
+- _Gadgets.c(hyperlink_t2g, hyperlink_g2t): added the Hyperlink gadget of
+  the GHyperlink module, as hyperlink_object.
+
 v1.17 26 Dec 2026
 ~~~~~~~~~~~~~~~~~
 

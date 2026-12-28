@@ -36,7 +36,7 @@
 #include <oslib/toolbox.h>
 #include <oslib/wimp.h>
 
-#define VERSION "1.17 (26-Dec-2026)"
+#define VERSION "1.18 (28-Dec-2026)"
 #define APPNAME	"CCres"
 
 #define RESF	0x46534552

@@ -90,7 +90,8 @@ static const GADGETS Gadgets[] = {
 	{class_AMPLAYER,        amplayer_g2t,        amplayer_t2g,        "amplayer_object", sizeof(amplayer_object)},
 	{class_MDNSSERVICE,     mdnsservice_g2t,     mdnsservice_t2g,     "mdnsservice_object", sizeof(mdnsservice_object)},
 	{class_URLIMAGE,        urlimage_g2t,        urlimage_t2g,        "urlimage_object", sizeof(urlimage_object)},
-	{class_DIVIDER,         divider_g2t,         divider_t2g,         "divider_object", sizeof(divider_object)}
+	{class_DIVIDER,         divider_g2t,         divider_t2g,         "divider_object", sizeof(divider_object)},
+	{class_HYPERLINK,       hyperlink_g2t,       hyperlink_t2g,       "hyperlink_object", sizeof(hyperlink_object)}
 };
 
 const GADGETS *window_gadgets(int *pnGadgets)

@@ -276,7 +276,7 @@ Values for <userinput>header_flags:</userinput>
 <subsubsection title="Common gadget fields">
 <!-- ccres:key common-gadget -->
 <p>
-<!-- generated -->These fields begin every block of the following kinds: <userinput>actionbutton_object</userinput>, <userinput>adjuster_object</userinput>, <userinput>button_object</userinput>, <userinput>displayfield_object</userinput>, <userinput>draggable_object</userinput>, <userinput>label_object</userinput>, <userinput>labelledbox_object</userinput>, <userinput>numberrange_object</userinput>, <userinput>optionbutton_object</userinput>, <userinput>popup_object</userinput>, <userinput>radiobutton_object</userinput>, <userinput>scrolllist_object</userinput>, <userinput>slider_object</userinput>, <userinput>stringset_object</userinput>, <userinput>tabs_object</userinput>, <userinput>textarea_object</userinput>, <userinput>treeview_object</userinput>, <userinput>toolaction_object</userinput>, <userinput>writablefield_object</userinput>, <userinput>scrollbar_object</userinput>, <userinput>imagefilegadget_object</userinput>, <userinput>colourswatch_object</userinput>, <userinput>amplayer_object</userinput>, <userinput>mdnsservice_object</userinput>, <userinput>urlimage_object</userinput>, <userinput>divider_object</userinput>.
+<!-- generated -->These fields begin every block of the following kinds: <userinput>actionbutton_object</userinput>, <userinput>adjuster_object</userinput>, <userinput>button_object</userinput>, <userinput>displayfield_object</userinput>, <userinput>draggable_object</userinput>, <userinput>label_object</userinput>, <userinput>labelledbox_object</userinput>, <userinput>numberrange_object</userinput>, <userinput>optionbutton_object</userinput>, <userinput>popup_object</userinput>, <userinput>radiobutton_object</userinput>, <userinput>scrolllist_object</userinput>, <userinput>slider_object</userinput>, <userinput>stringset_object</userinput>, <userinput>tabs_object</userinput>, <userinput>textarea_object</userinput>, <userinput>treeview_object</userinput>, <userinput>toolaction_object</userinput>, <userinput>writablefield_object</userinput>, <userinput>scrollbar_object</userinput>, <userinput>imagefilegadget_object</userinput>, <userinput>colourswatch_object</userinput>, <userinput>amplayer_object</userinput>, <userinput>mdnsservice_object</userinput>, <userinput>urlimage_object</userinput>, <userinput>divider_object</userinput>, <userinput>hyperlink_object</userinput>.
 </p>
 <!-- ccres:generated -->
 <p>
@@ -2820,6 +2820,63 @@ divider_object {<br/>
 <!-- ccres:notes -->
 </subsubsection>
 
+<subsubsection title="hyperlink_object">
+<p>
+Hyperlink gadget, provided by the GHyperlink module: a line of coloured text which opens a URI when clicked.
+</p>
+<!-- ccres:generated -->
+<p>
+It begins with the Common gadget fields.
+</p>
+<p>
+<definition-table head-name="Field" head-extra="Type" head-value="Meaning">
+ <definition name="flags:" extra="flags"><!-- generated -->Zero or more of the flags below, separated by <userinput>|</userinput>. A value with no name may be given in hexadecimal, as <userinput>0x</userinput><em>value</em>.</definition>
+ <definition name="text:" extra="message"><!-- generated -->Text, held in the message table so that it can be translated.</definition>
+ <definition name="text_limit:" extra="number, or *"><!-- generated -->Size of the buffer for <userinput>text:</userinput>. <userinput>*</userinput> makes it the length of the text given.</definition>
+ <definition name="uri:" extra="string">The URI to open.</definition>
+ <definition name="uri_limit:" extra="number, or *"><!-- generated -->Size of the buffer for <userinput>uri:</userinput>. <userinput>*</userinput> makes it the length of the text given.</definition>
+ <definition name="event:" extra="integer">Toolbox event raised on a click, or 0 for Hyperlink_Clicked.</definition>
+ <definition name="colour:" extra="integer">Wimp colour 0 to 15, or -1 for the default (dark blue).</definition>
+ <definition name="followed_colour:" extra="integer">Wimp colour 0 to 15 used once the link has been followed, or -1 for the same as <userinput>colour:</userinput>.</definition>
+ </definition-table>
+</p>
+<p>
+Values for <userinput>flags:</userinput>
+</p>
+<!-- ccres:table hyperlink_object/flags: -->
+<p>
+<value-table head-number="Value" head-name="Name" head-value="Meaning">
+ <value number="&amp;1" name="hyperlink_NO_DISPATCH">Raise the event without opening the URI</value>
+ <value number="&amp;2" name="hyperlink_JUSTIFY_CENTRE">Centre the text</value>
+ <value number="&amp;4" name="hyperlink_JUSTIFY_RIGHT">Right justify the text</value>
+ <value number="&amp;80000000" name="gadget_FADED"></value>
+ <value number="&amp;40000000" name="gadget_AT_BACK"></value>
+ </value-table>
+</p>
+<p>
+Example, with every field at its zero value:
+</p>
+<p>
+<extended-example type="format">
+hyperlink_object {<br/>
+  cmp:&amp;0<br/>
+  bbox:0,0,0,0<br/>
+  help_message:&quot;&quot;<br/>
+  help_limit:*<br/>
+  flags:<br/>
+  text:&quot;&quot;<br/>
+  text_limit:*<br/>
+  uri:&quot;&quot;<br/>
+  uri_limit:*<br/>
+  event:0<br/>
+  colour:0<br/>
+  followed_colour:0<br/>
+}<br/>
+</extended-example>
+</p>
+<!-- ccres:notes -->
+</subsubsection>
+
 <subsubsection title="optionswindow_object">
 <p>
 <!-- generated -->The fields of an <userinput>optionswindow_object</userinput> block.
@@ -3659,6 +3716,9 @@ wimp_window {<br/>
   <revision number="12" author="Gerph" date="26 Dec 2026" title="Version 1.17 released">
    <change>Added the line colour and spacing fields of the TreeView gadget, in both its version 0 and version 1 forms. The original form is still converted.</change>
    <change>Corrected the Tabs gadget's pane list, which was read from and written to the message table rather than the string table.</change>
+  </revision>
+  <revision number="13" author="Gerph" date="28 Dec 2026" title="Version 1.18 released">
+   <change>Added the Hyperlink gadget, hyperlink_object.</change>
   </revision>
  </history>
 </meta>
