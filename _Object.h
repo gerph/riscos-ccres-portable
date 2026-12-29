@@ -38,6 +38,51 @@ void put_objects(DATA *data, char *pszIn, int nOffset, char *object, const OBJEC
  ******************************************************************/
 bool has_entry(DATA *data, char *pszIn, const char *pszEntry);
 
+/*******************************************************************
+ Function:      add_to_reloc_table
+ Description:   Record that a word of an object is to be relocated.
+ Parameters:    pRelocTable = the object's relocation table
+                nEntry = offset of the word in the object's body
+                nTable = kind of relocation (toolbox_RELOCATE_...)
+ Returns:       true if recorded, false if the memory could not be
+                allocated
+ ******************************************************************/
+bool add_to_reloc_table(RELOCTABLE *pRelocTable, int nEntry, int nTable);
+
+/*******************************************************************
+ Function:      remove_quotes
+ Description:   Find the text of a field's value, which may be in
+                quotes, reporting quotes which do not match. The value
+                is changed so that it ends where the text does.
+ Parameters:    data = conversion state
+                pszEntry = the value
+ Returns:       start of the text
+ ******************************************************************/
+char *remove_quotes(DATA *data, char *pszEntry);
+
+/*******************************************************************
+ Function:      ensure_string_table
+ Description:   Make sure that a string table has room for a further
+                number of bytes beyond its current reference, keeping
+                some headroom, by enlarging the table if necessary.
+                The table is zero filled when it is enlarged.
+ Parameters:    pTable = the string table to check
+                cbNeeded = number of bytes which will be written at
+                           the current reference
+ Returns:       true if the room is available, false if the memory
+                could not be allocated
+ ******************************************************************/
+bool ensure_string_table(STRINGTABLE *pTable, int cbNeeded);
+
+/*******************************************************************
+ Function:      string_from_table
+ Description:   Find a string in the table which was read from a file.
+ Parameters:    pszTable = the table, or NULL if there is none
+                ref = offset of the string in the table
+ Returns:       the string, which is empty if there is no such string
+ ******************************************************************/
+char *string_from_table(char *pszTable, int ref);
+
 void get_objects(DATA *data, FILE * hf, char *pszStringTable, char *pszMessageTable, const char *objectP, const OBJECTLIST *ObjectList, int nObjects, int nIndent, int cbObject);
 
 /*******************************************************************

@@ -1,0 +1,3 @@
+# A number must be the whole of the value.
+encode-rc 1
+stderr-contains Line 8: Unexpected text after number '12 cows'

@@ -1,0 +1,10 @@
+RESF:1.01
+
+generic_object {
+  header_flags:
+  version:100
+  object_name:"Bad"
+  class:&c2880
+  word.0:1
+  word.8:2
+}

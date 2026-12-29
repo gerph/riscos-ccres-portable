@@ -1,0 +1,47 @@
+RESF:1.01
+
+# An object of a class which has no layout of its own, with every kind of word
+generic_object {
+  header_flags:toolbox_OBJECT_ANCESTOR
+  version:100
+  object_name:"Display"
+  class:&c2880
+  word.0:&1234
+  message.4:"A title: with } and { in it"
+  word.8:64
+  string.12:"Corpus.Medium"
+  string.16:
+  message.20:""
+  sprite_area.24:&1
+  offset.28:32
+  word.32:-1
+}
+
+# Only plain words, so that it has no tables; the next object must be found
+generic_object {
+  header_flags:
+  version:101
+  object_name:"Plain"
+  class:&c28c0
+  word.0:&ffffffff
+}
+
+# Nothing in the body at all
+generic_object {
+  header_flags:
+  version:100
+  object_name:"Empty"
+  class:&c2900
+}
+
+quit_object {
+  header_flags:
+  version:100
+  object_name:"Quit"
+  quit_flags:
+  title:"After"
+  title_limit:*
+  message:""
+  message_limit:*
+  alternative_window_name:""
+}

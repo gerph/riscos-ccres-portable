@@ -1,0 +1,14 @@
+RESF:1.01
+
+generic_object {
+  header_flags:toolbox_OBJECT_CREATE_ON_LOAD
+  version:100
+  object_name:"Display"
+  class:&c2880
+  word.0:&1234
+  message.4:"Title from a message"
+  word.8:&40
+  string.12:"Other"
+  string.16:"Corpus.Medium"
+  string.20:
+}

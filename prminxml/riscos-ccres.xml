@@ -220,6 +220,7 @@ entries.
  <definition name="quit_object" extra="Quit dialogue">Standalone Toolbox object.</definition>
  <definition name="optionswindow_object" extra="OptionsWindow dialogue">Standalone Toolbox object.</definition>
  <definition name="updatecheck_object" extra="UpdateCheck object">Standalone Toolbox object.</definition>
+ <definition name="generic_object" extra="Object of any other class">Gives the class number and each word of the object, for classes which CCres does not know. See <reference type="subsubsection" name="generic_object"/>.</definition>
  </definition-table>
 </p>
 
@@ -243,6 +244,59 @@ without a name are written in hexadecimal, as <userinput>0x</userinput><em>value
 so that they convert back unchanged. Where two names are listed for the same
 value, either is accepted, and the first is written.
 </p>
+
+<subsubsection title="generic_object">
+<p>
+An object whose class is not one of those above, such as that of a newly
+written Toolbox module, is converted as a <userinput>generic_object</userinput>.
+CCres does not know the layout of the class, so each word of the object's body
+is given by its byte offset, with a name which says what kind of word it is.
+The meaning of each word is given by the documentation of the class.
+</p>
+<p>
+It begins with the Common object fields, followed by:
+</p>
+<p>
+<definition-table head-name="Field" head-extra="Type" head-value="Meaning">
+ <definition name="class:" extra="number">Class number of the object, which is the number of its class SWI.</definition>
+ <definition name="word.offset:" extra="number">A word which is stored as it is: flags, a number, or the size of a buffer.</definition>
+ <definition name="string.offset:" extra="string">A reference to text held in the string table.</definition>
+ <definition name="message.offset:" extra="message">A reference to text held in the message table, so that it can be translated.</definition>
+ <definition name="sprite_area.offset:" extra="number">A sprite area reference.</definition>
+ <definition name="offset.offset:" extra="number">A reference to another part of the body, as its byte offset.</definition>
+ </definition-table>
+</p>
+<p>
+The offset is a decimal number, and is a multiple of 4. Every word from the
+start of the body to its end must be given once; a word which is missing is an
+error. The words may be given in any order.
+</p>
+<p>
+<userinput>&quot;&quot;</userinput> is an empty string. Where there is no
+string at all, which is stored as -1, nothing is given after the colon. The
+size of the buffer for a string is a separate word, which CCres cannot
+recognise, so <userinput>*</userinput> cannot be used for it: it must be
+changed by hand if the text is made longer.
+</p>
+<p>
+Example, of a class whose body is a flags word, a title with the size of its
+buffer, and the name of a font:
+</p>
+<p>
+<extended-example type="format">
+generic_object {<br/>
+  header_flags:<br/>
+  version:100<br/>
+  object_name:&quot;Display&quot;<br/>
+  class:&amp;c2880<br/>
+  word.0:&amp;1<br/>
+  message.4:&quot;Results&quot;<br/>
+  word.8:64<br/>
+  string.12:&quot;Corpus.Medium&quot;<br/>
+}
+</extended-example>
+</p>
+</subsubsection>
 
 <!-- ccres-region: resource -->
 <subsubsection title="Common object fields">
@@ -3526,7 +3580,7 @@ field, can be written with:
 </p>
 <p>
 <userinput>--skeleton resource</userinput> writes a Resource text file with one
-object of every class, each at its usual version; its window holds a keyboard
+object of every class which CCres knows, each at its usual version; its window holds a keyboard
 shortcut and one gadget of every class, and its menu a text entry and a sprite
 entry. <userinput>--skeleton template</userinput> writes a Template text file
 with one window holding an icon for each kind of icon data, and a font entry.
@@ -3719,6 +3773,10 @@ wimp_window {<br/>
   </revision>
   <revision number="13" author="Gerph" date="28 Dec 2026" title="Version 1.18 released">
    <change>Added the Hyperlink gadget, hyperlink_object.</change>
+  </revision>
+  <revision number="14" author="Gerph" date="29 Dec 2026" title="Version 1.19 released">
+   <change>Added generic_object, for objects of classes which CCres does not know. Previously they could not be converted.</change>
+   <change>Corrected the size stored for an object which has no strings or other references.</change>
   </revision>
  </history>
 </meta>

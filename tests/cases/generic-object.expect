@@ -1,0 +1,9 @@
+# The class number is taken from the text
+binary-bytes 24 80 28 0c 00
+# Size of the object, up to the end of its message table
+binary-bytes 48 78 00 00 00
+# No string is stored as -1, which is not the same as an empty string
+binary-bytes 76 ff ff ff ff 1c 00 00 00
+# With no relocations there is no table, and the size is still right
+binary-bytes 196 ff ff ff ff ff ff ff ff ff ff ff ff c0 28 0c 00
+binary-bytes 232 28 00 00 00

@@ -65,6 +65,7 @@
 #include "_Window.h"
 #include "_OptionsWindow.h"
 #include "_UpdateCheck.h"
+#include "_Generic.h"
 
 static const CLASSES Classes[] = {
 	{ColourDbox_ClassSWI, colourdbox_g2t, colourdbox_t2g, "colourdbox_object", sizeof(colourdbox_object), 100},
@@ -84,6 +85,48 @@ static const CLASSES Classes[] = {
 	{OptionsWindow_ClassSWI, optionswindow_g2t, optionswindow_t2g, "optionswindow_object", sizeof(optionswindow_object), 100},
 	{UpdateCheck_ClassSWI  , updatecheck_g2t  , updatecheck_t2g  , "updatecheck_object", sizeof(updatecheck_object), 100}
 };
+
+/* Used for an object of any class which is not listed above. The class number
+   is held in the text, so none is given here. */
+static const CLASSES GenericClass = {0, generic_g2t, generic_t2g, "generic_object", 0, 0};
+
+
+/*******************************************************************
+ Function:      class_from_name
+ Description:   Find how to convert an object from its name in the text.
+ Parameters:    pszName = name of the object's block
+ Returns:       the class, or NULL if the name is not known
+ ******************************************************************/
+static const CLASSES *class_from_name(const char *pszName)
+{
+	int m;
+
+	for (m = 0; m < ELEMENTS(Classes); m++) {
+		if (strcasecmp(Classes[m].name, pszName) == 0 && Classes[m].t2o != NULL) {
+			return &Classes[m];
+		}
+	}
+	return (strcasecmp(GenericClass.name, pszName) == 0) ? &GenericClass : NULL;
+}
+
+
+/*******************************************************************
+ Function:      class_from_number
+ Description:   Find how to convert an object to text from its class.
+ Parameters:    class_no = the object's class number
+ Returns:       the class, which is the generic one if it is not known
+ ******************************************************************/
+static const CLASSES *class_from_number(toolbox_class class_no)
+{
+	int m;
+
+	for (m = 0; m < ELEMENTS(Classes); m++) {
+		if (Classes[m].class_no == class_no) {
+			return &Classes[m];
+		}
+	}
+	return &GenericClass;
+}
 
 
 static bool alloc_string_table(STRINGTABLE *pTable)
@@ -139,7 +182,7 @@ static bool text2res(DATA *data, char *pszOutFile)
 	toolbox_resource_file_base Hdr;
 	FILE * hf;
 	char *pszIn, *pszOut, *pszEnd, *pszObject;
-	int m;
+	const CLASSES *pClass;
 	bool fHeader;
 
 	pszIn = data->pszIn;
@@ -165,23 +208,19 @@ static bool text2res(DATA *data, char *pszOutFile)
 		Hdr.header_size = -1;
 		fHeader = false;
 		while ((pszObject = next_object(&pszIn, pszEnd)) != NULL) {
-			for (m = 0; m < ELEMENTS(Classes); m++) {
-				if (strcasecmp(Classes[m].name, pszObject) == 0 && Classes[m].t2o != NULL) {
-					if (!fHeader) {
-						Hdr.header_size = sizeof(Hdr);
-						fwrite(&Hdr, sizeof(Hdr), 1, hf);
-						fHeader = true;
-					}
-					reset_string_table(&data->StringTable);
-					reset_string_table(&data->MessageTable);
-					reset_reloc_table(&data->RelocTable);
-					object_text2resource(data, hf, pszIn, pszOut, &Classes[m]);
-					goto text2res_added;
+			if ((pClass = class_from_name(pszObject)) == NULL) {
+				error(data, "Don't know how to handle object '%s'", pszObject);
+			} else {
+				if (!fHeader) {
+					Hdr.header_size = sizeof(Hdr);
+					fwrite(&Hdr, sizeof(Hdr), 1, hf);
+					fHeader = true;
 				}
+				reset_string_table(&data->StringTable);
+				reset_string_table(&data->MessageTable);
+				reset_reloc_table(&data->RelocTable);
+				object_text2resource(data, hf, pszIn, pszOut, pClass);
 			}
-			error(data, "Don't know how to handle object '%s'", pszObject);
-
-text2res_added:
 
 			if ((pszIn = object_end(data, pszIn, pszEnd)) == NULL) {
 				break;
@@ -214,7 +253,8 @@ static  bool res2text(DATA *data, char *pszOutFile)
 int * relocation_table;
 toolbox_resource_file_base * file_hdr;
 FILE * hf;
-int cb, m;
+const CLASSES *pClass;
+int cb;
 bool fConverted;
 
 file_hdr = (toolbox_resource_file_base *) data->pszIn;
@@ -245,18 +285,10 @@ if (file_hdr->header_size > 0)
   do
     {
     fputs("\n", hf);
-    for (m = 0; m < ELEMENTS(Classes); m++)
-      {
-      if (Classes[m].class_no == obj->rf_obj.class_no)
-        {
-        fprintf(hf, "%s {\n", Classes[m].name);
-        object_resource2text(data, hf, obj, Classes[m].o2t);
-        fputs("}\n", hf);
-        break;
-        }
-      }
-    if (m == ELEMENTS(Classes))
-      error(data, "Unknown class '%s' (%x)", obj->rf_obj.name, obj->rf_obj.class_no);
+    pClass = class_from_number(obj->rf_obj.class_no);
+    fprintf(hf, "%s {\n", pClass->name);
+    object_resource2text(data, hf, obj, pClass->o2t);
+    fputs("}\n", hf);
 
     cb = sizeof(toolbox_relocatable_object_base) - sizeof(obj->rf_obj) + obj->rf_obj.size;
     if (obj->relocation_table_offset != -1)

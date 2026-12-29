@@ -1,0 +1,3 @@
+# A missing word is an error, as a lost line is likelier than a zero.
+encode-rc 1
+stderr-contains Nothing is given for offset 4 of generic_object

@@ -185,7 +185,7 @@ bool has_entry(DATA *data, char *pszIn, const char *pszEntry)
 }
 
 
-static bool add_to_reloc_table(RELOCTABLE *pRelocTable, int nEntry, int nTable)
+bool add_to_reloc_table(RELOCTABLE *pRelocTable, int nEntry, int nTable)
 {
 	RELOC *pReloc;
 	int nReloc;
@@ -211,7 +211,7 @@ static bool add_to_reloc_table(RELOCTABLE *pRelocTable, int nEntry, int nTable)
 // may be trailing spaces after closing quote
 // may be no quotes at all
 // report imbalance
-static char *remove_quotes(DATA *data, char *pszEntry)
+char *remove_quotes(DATA *data, char *pszEntry)
 {
 	int cb, cbTerm;
 	char ch;
@@ -237,19 +237,7 @@ static char *remove_quotes(DATA *data, char *pszEntry)
 }
 
 
-/*******************************************************************
- Function:      ensure_string_table
- Description:   Make sure that a string table has room for a further
-                number of bytes beyond its current reference, keeping
-                some headroom, by enlarging the table if necessary.
-                The table is zero filled when it is enlarged.
- Parameters:    pTable = the string table to check
-                cbNeeded = number of bytes which will be written at
-                           the current reference
- Returns:       true if the room is available, false if the memory
-                could not be allocated
- ******************************************************************/
-static bool ensure_string_table(STRINGTABLE *pTable, int cbNeeded)
+bool ensure_string_table(STRINGTABLE *pTable, int cbNeeded)
 {
 	char *pstr;
 	int cb;
@@ -402,8 +390,8 @@ static bool put_tstring(DATA *data, char *pszIn, int nOffset, char *object, STRI
 }
 
 
-static  char *string_from_table(char *pszTable, int ref)
-//      ==============================================
+        char *string_from_table(char *pszTable, int ref)
+//      ================================================
 {
 	static char *pszNull = "";
 	char *pstr, *p;
@@ -1371,6 +1359,9 @@ void object_text2resource(DATA *data, FILE * hf, char *pszIn, char *pszOut, cons
 		memcpy(strings, data->MessageTable.pstr, ref);
 		strings += ALIGN(ref);
 	}
+	/* The object's size covers its string and message tables, but not its
+	   relocation table, which it might not have */
+	object->rf_obj.size = (int) (strings - (char *) object) - (sizeof(toolbox_relocatable_object_base) - sizeof(object->rf_obj));
 	if (data->RelocTable.ref == 0) {
 		object->relocation_table_offset = -1;
 	} else {
@@ -1383,7 +1374,6 @@ void object_text2resource(DATA *data, FILE * hf, char *pszIn, char *pszOut, cons
 		strings += cb;
 	}
 
-	object->rf_obj.size = object->relocation_table_offset - (sizeof(toolbox_relocatable_object_base) - sizeof(object->rf_obj));
 	object->rf_obj.header_size = sizeof(object->rf_obj);
 	cb = (int) ((char *) strings - (char *) object);
 	fwrite(pszOut, cb, 1, hf);

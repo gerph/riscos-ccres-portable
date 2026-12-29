@@ -1,0 +1,3 @@
+# References and words are whole, aligned words.
+encode-rc 1
+stderr-contains Line 9: Offset 6 of 'word.' is not a multiple of 4

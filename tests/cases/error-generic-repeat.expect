@@ -1,0 +1,3 @@
+# Each word of the body can be given only once.
+encode-rc 1
+stderr-contains Line 9: Offset 0 is given more than once

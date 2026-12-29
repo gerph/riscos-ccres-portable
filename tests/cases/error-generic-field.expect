@@ -1,0 +1,3 @@
+# A misspelt kind of word is reported.
+encode-rc 1
+stderr-contains Line 9: Unknown field 'wrod.4:2' in generic_object
